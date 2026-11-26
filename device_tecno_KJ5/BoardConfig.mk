@@ -34,9 +34,10 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
 BOARD_MKBOOTIMG_ARGS += --cmdline "$(BOARD_KERNEL_CMDLINE)"
 BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_INCLUDE_RECOVERY_DTBO := true
-BOARD_BUILD_SYSTEM_ROOT_IMAGE := false
-BOARD_USES_RECOVERY_AS_BOOT := false
+# Android 14 / twrp-14: the obsolete system-root and recovery-as-boot board
+# flags are intentionally not set here - neither is needed for GKI vendor_boot.
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
@@ -82,6 +83,8 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
 TW_FORCE_KEYMASTER_VER := true
+# Required by fox_14.1 orangefox.mk when TW_FORCE_KEYMASTER_VER is true.
+OF_DEFAULT_KEYMASTER_VERSION := 4.1
 PLATFORM_VERSION := 14
 PLATFORM_SECURITY_PATCH := 2026-05-01
 VENDOR_SECURITY_PATCH := 2025-04-05
@@ -92,7 +95,10 @@ BOARD_USES_METADATA_PARTITION_FOR_FBE := true
 # OrangeFox flags
 # ---------------------------------------------------------------------------
 OF_MAINTAINER := DantaAI
-FOX_VERSION := R11.3_Unofficial
+FOX_MAINTAINER_PATCH_VERSION := 1
+# fox_14.1 also writes additional files into recovery/root/vendor during the build;
+# use the built-in OrangeFox workaround for the root/vendor symlink conflict.
+OF_MANUAL_ROOT_VENDOR_ERROR_FIX := 1
 OF_USE_GREEN_LED := 0
 OF_SCREEN_H := 1612
 OF_STATUS_H := 80

@@ -68,7 +68,7 @@ OrangeFox_DeviceTree_KJ5/
    - sync OrangeFox 14.1 from `https://gitlab.com/OrangeFox/sync.git`,
    - copy `device_tecno_KJ5/` to `device/tecno/KJ5`,
    - create a placeholder `prebuilt/Image` (or download a real one if a URL is supplied),
-   - run `lunch twrp_KJ5-eng && mka vendorbootimage`,
+   - run `lunch twrp_KJ5-ap2a-eng && mka vendorbootimage` (Android 14 trunk-stable combo),
    - upload `vendor_boot.img`, `boot.img`, `dtb.img` and the OrangeFox flashable `.zip` as both artifacts and a GitHub Release.
 
 ### Building locally
@@ -82,7 +82,7 @@ cp -a /path/to/OrangeFox_DeviceTree_KJ5/device_tecno_KJ5 ~/OrangeFox/14.1/device
 cd ~/OrangeFox/14.1
 export ALLOW_MISSING_DEPENDENCIES=true
 . build/envsetup.sh
-lunch twrp_KJ5-eng
+lunch twrp_KJ5-ap2a-eng   # Android 14 trunk-stable: <product>-<release>-<variant>
 mka vendorbootimage
 ```
 

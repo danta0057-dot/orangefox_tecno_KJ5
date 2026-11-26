@@ -15,11 +15,6 @@ PRODUCT_TARGET_VNDK_VERSION := 34
 BOARD_SHIPPING_API_LEVEL := 34
 SHIPPING_API_LEVEL := 34
 
-# HIDL wrappers that let the new TWRP vold talk to the old vendor HALs
-PRODUCT_PACKAGES += \
-    android.hardware.keymaster@4.1 \
-    android.hardware.gatekeeper@1.0
-
 # TARGET_NO_KERNEL := true in BoardConfig.mk: vendor_boot needs no Image.
 
 # Everything under $(DEVICE_PATH)/recovery/root/ is copied automatically by
