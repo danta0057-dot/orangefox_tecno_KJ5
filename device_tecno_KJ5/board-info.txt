@@ -1,0 +1,3 @@
+# board-info.txt
+require board=KJ5
+require board=TECNO-KJ5
