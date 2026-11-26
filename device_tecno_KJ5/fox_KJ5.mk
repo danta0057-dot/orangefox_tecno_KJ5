@@ -9,7 +9,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 OF_MAINTAINER := DantaAI
-FOX_VERSION := R11.3_Unofficial
+FOX_MAINTAINER_PATCH_VERSION := 1
 
 OF_USE_GREEN_LED := 0
 OF_SCREEN_H := 1612

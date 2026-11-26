@@ -23,7 +23,7 @@ if [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
 	export FOX_VARIANT="crypto"
 	export FOX_BUILD_TYPE="Unofficial"
-	export FOX_VERSION="R11.3_Unofficial"
+	export FOX_MAINTAINER_PATCH_VERSION=1
 	export FOX_MAINTAINER_NAME="DantaAI"
 	export FOX_NO_BLANK_DT2W=1
 	export FOX_USE_BASH_SHELL=1

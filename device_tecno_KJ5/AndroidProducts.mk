@@ -6,7 +6,4 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/fox_KJ5_lunch.mk
 
 COMMON_LUNCH_CHOICES := \
-    twrp_KJ5-user \
-    twrp_KJ5-userdebug \
-    twrp_KJ5-eng \
-    fox_KJ5-eng
+    twrp_KJ5-ap2a-eng
