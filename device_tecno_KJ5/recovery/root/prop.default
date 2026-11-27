@@ -100,7 +100,7 @@ ro.secure=1
 security.perf_harden=1
 ro.adb.secure=1
 ro.allow.mock.location=0
-ro.debuggable=0
+ro.debuggable=1
 net.bt.name=Android
 ####################################
 # from variable PRODUCT_SYSTEM_PROPERTIES
@@ -879,5 +879,8 @@ import /proc/tkv
 # KJ5-OP end
 # sysprop.txt start
 ro.product.first_api_level=33
+ro.recovery.usb.vid=18D1
+ro.recovery.usb.adb.pid=D001
+ro.recovery.usb.fastboot.pid=4EE0
 # sysprop.txt end
 
