@@ -106,9 +106,6 @@ BOARD_USES_METADATA_PARTITION_FOR_FBE := true
 # ---------------------------------------------------------------------------
 OF_MAINTAINER := DantaAI
 FOX_MAINTAINER_PATCH_VERSION := 1
-# fox_14.1 also writes additional files into recovery/root/vendor during the build;
-# use the built-in OrangeFox workaround for the root/vendor symlink conflict.
-OF_MANUAL_ROOT_VENDOR_ERROR_FIX := 1
 OF_USE_GREEN_LED := 0
 OF_SCREEN_H := 2418
 OF_STATUS_H := 120
