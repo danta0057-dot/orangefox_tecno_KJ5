@@ -14,3 +14,7 @@ ro.crypto.metadata.enabled=true
 # Keep the platform identity expected by the old HIDL keymaster 4.1 HAL.
 ro.build.version.release=14
 ro.build.version.sdk=34
+
+# Recovery USB gadget PIDs for adb/fastbootd
+ro.recovery.usb.adb.pid=D001
+ro.recovery.usb.fastboot.pid=4EE0

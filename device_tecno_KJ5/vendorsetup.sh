@@ -35,7 +35,8 @@ if [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_XZ_UTILS=1
 	export FOX_USE_ZSTD_BINARY=1
 	export FOX_DELETE_AROMAFM=1
-	export FOX_MOVE_MAGISK_INSTALLER_TO_RAMDISK=1
+	# Keep Magisk.zip out of ramdisk so vendor_boot stays well within 64 MiB
+	export FOX_MOVE_MAGISK_INSTALLER_TO_RAMDISK=0
 	export FOX_ENABLE_APP_MANAGER=1
 	export FOX_SETTINGS_ROOT_DIRECTORY="/mnt/vendor/persist/fox"
 else

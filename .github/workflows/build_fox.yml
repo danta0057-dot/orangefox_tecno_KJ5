@@ -212,6 +212,74 @@ jobs:
           lunch "$LUNCH_COMBO"
           mka -j4 "${{ inputs.build_target }}"
 
+      - name: Repack vendor_boot.img as single-fragment (n=1) for KJ5 bootloader
+        run: |
+          set -euo pipefail
+          VB="${FOX_SRC}/out/target/product/${DEVICE}/vendor_boot.img"
+          [ -f "$VB" ] || exit 0
+          python3 - "$VB" << 'PYEOF'
+          import struct, subprocess, tempfile, os, shutil, sys
+          vb = sys.argv[1]
+          data = open(vb, 'rb').read()
+          magic, ver, ps, ka, ra, rs = struct.unpack_from('<8sIIIII', data, 0)
+          o = 8 + 20 + 2048 + 4 + 16
+          hs, dtbs, dtba, rts, ne, es, bcs = struct.unpack_from('<IIQIIII', data, o)
+          rnd = lambda x: (x + ps - 1) // ps * ps
+          rd_off = ps
+          tbl_off = ps + rnd(rs) + rnd(dtbs)
+          dtb_off = ps + rnd(rs)
+          # Pick the actual non-empty ramdisk fragment
+          frag_off, frag_sz = 0, rs
+          if ne > 1:
+              for i in range(ne):
+                  sz, off, typ, _ = struct.unpack_from('<IIII', data, tbl_off + i * es)
+                  if sz > 1024:
+                      frag_off, frag_sz = off, sz
+          tmp = tempfile.mkdtemp()
+          lz = os.path.join(tmp, 'rd.lz4')
+          cpio = os.path.join(tmp, 'rd.cpio')
+          open(lz, 'wb').write(data[rd_off + frag_off : rd_off + frag_off + frag_sz])
+          subprocess.run(['lz4', '-d', '-f', lz, cpio], check=True)
+          # Check size limit and fix /vendor symlink if needed via cpio unpack/repack
+          ext = os.path.join(tmp, 'ext')
+          os.makedirs(ext)
+          subprocess.run(f'cd "{ext}" && cpio -idm --quiet < "{cpio}"', shell=True, check=True)
+          vdir = os.path.join(ext, 'vendor')
+          svdir = os.path.join(ext, 'system', 'vendor')
+          if os.path.isdir(vdir) and os.path.islink(os.path.join(vdir, 'vendor')):
+              os.unlink(os.path.join(vdir, 'vendor'))
+          if os.path.isdir(svdir) and not os.path.islink(svdir):
+              shutil.copytree(svdir, vdir, dirs_exist_ok=True, symlinks=True)
+              shutil.rmtree(svdir)
+              os.symlink('/vendor', svdir)
+          cpio2 = os.path.join(tmp, 'rd2.cpio')
+          lz2 = os.path.join(tmp, 'rd2.lz4')
+          subprocess.run(f'cd "{ext}" && find . | cpio -o -H newc --quiet > "{cpio2}"', shell=True, check=True)
+          subprocess.run(['lz4', '-l', '-9', '-f', cpio2, lz2], check=True)
+          if os.path.getsize(lz2) + ps + rnd(dtbs) + ps > 67108864:
+              magisk = os.path.join(ext, 'FFiles', 'OF_Magisk', 'Magisk.zip')
+              if os.path.exists(magisk):
+                  os.remove(magisk)
+              subprocess.run(f'cd "{ext}" && find . | cpio -o -H newc --quiet > "{cpio2}"', shell=True, check=True)
+              subprocess.run(['lz4', '-l', '-9', '-f', cpio2, lz2], check=True)
+          new_rd = open(lz2, 'rb').read()
+          new_rs = len(new_rd)
+          hdr = bytearray(data[:ps])
+          struct.pack_into('<I', hdr, 24, new_rs)
+          struct.pack_into('<II', hdr, o + 16, 108, 1)
+          tbl = bytearray(108)
+          struct.pack_into('<III', tbl, 0, new_rs, 0, 1)
+          out = bytearray()
+          out += hdr
+          out += new_rd + b'\x00' * (rnd(new_rs) - new_rs)
+          out += data[dtb_off : dtb_off + dtbs] + b'\x00' * (rnd(dtbs) - dtbs)
+          out += tbl + b'\x00' * (ps - 108)
+          if len(out) < 67108864:
+              out += b'\x00' * (67108864 - len(out))
+          open(vb, 'wb').write(out)
+          print(f'Repacked vendor_boot.img: rdsize={new_rs}, total={len(out)}')
+          PYEOF
+
       - name: Collect artifacts
         id: artifacts
         run: |

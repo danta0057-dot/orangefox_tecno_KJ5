@@ -1,17 +1,4 @@
-# Register vendor init scripts (Trustonic / keymaster / gatekeeper)
-import /vendor/etc/init/android.hardware.boot@1.2-service.rc
-import /vendor/etc/init/android.hardware.gatekeeper@1.0-service.rc
-import /vendor/etc/init/android.hardware.keymaster@4.1-service.trustonic.rc
-import /vendor/etc/init/tee.rc
-import /vendor/etc/init/trustonic.mc_kmsetkey_ca.rc
-import /vendor/etc/init/trustonic.rc
-import /vendor/etc/init/vendor.mediatek.hardware.aee@1.1-service.rc
-import /vendor/etc/init/vendor.mediatek.hardware.paytrigger@1.0-service.rc
-import /vendor/etc/init/vendor.trustonic.tee@1.1-service.rc
 # init.recovery.mt6768.rc for OrangeFox KJ5
-# Based on the stock recovery rc; crypto services added.
-# Touch modules are loaded by the stock modules.load.recovery (patched
-# adaptive-ts.ko lives in /lib/modules); no early-init insmod is used.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 on init
@@ -20,7 +7,7 @@ on init
     setprop sys.usb.ffs.aio_compat 0
 
 on fs && property:ro.debuggable=0
-    # distinguish USB shoulde connect or not, i.e. CDP vs SDP
+    # distinguish USB should connect or not, i.e. CDP vs SDP
     write /sys/class/udc/musb-hdrc/device/cmode 2
     # set charging free due to it wait for USB activation
     start adbd
@@ -37,22 +24,24 @@ on post-fs
     exec u:r:update_engine:s0 root root -- /system/bin/mtk_plpath_utils
 
 on post-fs-data
-    # Crypto-related partitions needed by mobicore / keymaster / vold.
-    mkdir /metadata 0700 root root
-    mount ext4 /dev/block/by-name/md_udc /metadata wait,noatime,nosuid,nodev,discard
-
     mkdir /mnt/vendor 0755 root root
     mkdir /mnt/vendor/persist 0771 system system
-    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist wait,noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist nosuid nodev noatime
     mkdir /mnt/vendor/persist/mcRegistry 0771 system system
 
     mkdir /mnt/vendor/nvcfg 0771 system system
-    mount ext4 /dev/block/by-name/nvcfg /mnt/vendor/nvcfg wait,noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc
+    mount ext4 /dev/block/by-name/nvcfg /mnt/vendor/nvcfg nosuid nodev noatime
 
-    # Start the Trustonic chain in dependency order before TWRP/vold asks for keys.
     start mobicore
     start tee-1-1
     start vendor.keymaster-4-1.trustonic
     start vendor.gatekeeper-1-0
     start trustonic_check_keybox_service
     start vendor.boot-hal-1-2
+
+on boot
+    insmod /lib/modules/mtk_cpuhp.ko
+    insmod /lib/modules/mtk_ppm_v3.ko
+    insmod /lib/modules/CPU_DVFS.ko
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor performance

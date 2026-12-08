@@ -27,3 +27,8 @@ SHIPPING_API_LEVEL := 34
 #   vendor/...                        (Trustonic keymaster/gatekeeper stack)
 
 PRODUCT_SOONG_NAMESPACES += $(DEVICE_PATH)
+
+AB_OTA_UPDATER := true
+PRODUCT_PACKAGES += \
+    libboot_control_client \
+    libsysutils
