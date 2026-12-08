@@ -218,11 +218,18 @@ jobs:
           import re, pathlib
           mk = pathlib.Path('build/make/core/Makefile')
           txt = mk.read_text()
-          # Use real /vendor dir and symlink /system/vendor -> /vendor instead of /vendor -> /system/vendor
-          txt = txt.replace('ln -sf /system/vendor $(TARGET_RECOVERY_ROOT_OUT)/vendor', 'mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor && ln -sf /vendor $(TARGET_RECOVERY_ROOT_OUT)/system/vendor')
-          # Pack recovery ramdisk as the primary vendor_ramdisk (n=1, type=1) instead of splitting into 4-byte platform + recovery
-          txt = txt.replace('--ramdisk_type RECOVERY \\\n\t\t\t--ramdisk_name recovery \\\n\t\t\t--vendor_ramdisk_fragment', '--vendor_ramdisk')
-          mk.write_text(txt)
+          new_txt, n1 = re.subn(
+              r'ln\s+-sf\s+/system/vendor\s+\$\(TARGET_RECOVERY_ROOT_OUT\)/vendor',
+              'mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor && ln -sf /vendor $(TARGET_RECOVERY_ROOT_OUT)/system/vendor',
+              txt
+          )
+          new_txt, n2 = re.subn(
+              r'--ramdisk_type\s+RECOVERY\s*\\\s*--ramdisk_name\s+\S+\s*\\\s*--vendor_ramdisk_fragment',
+              '--vendor_ramdisk',
+              new_txt
+          )
+          print(f'Makefile patches applied: vendor_dir={n1}, single_ramdisk={n2}')
+          mk.write_text(new_txt)
           PYEOF
 
           mka -j4 "${{ inputs.build_target }}"
