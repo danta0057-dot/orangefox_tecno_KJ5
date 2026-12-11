@@ -52,6 +52,17 @@ BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_RAMDISK_USE_LZ4 := true
 AB_OTA_UPDATER := true
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    product \
+    system \
+    system_ext \
+    vbmeta \
+    vbmeta_system \
+    vbmeta_vendor \
+    vendor \
+    vendor_boot
 TARGET_RECOVERY_DEVICE_MODULES += libboot_control_client libsysutils
 
 # We only build `mka vendorbootimage`, whose AOSP target depends solely on
